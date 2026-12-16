@@ -17,6 +17,7 @@ struct MainView: View {
 	@State private var feedViewModel: FeedViewModel
 	@State private var profileViewModel: ProfileViewModel
 	@State private var storyViewModel: StoryViewModel
+	@State private var chatViewModel: ChatViewModel
 
 	init(authViewModel: AuthViewModel) {
 		self.authViewModel = authViewModel
@@ -41,6 +42,13 @@ struct MainView: View {
 				userService: MockUserService()
 			)
 		)
+
+		_chatViewModel = State(
+			initialValue: ChatViewModel(
+				conversationService: MockConversationService(),
+				userService: MockUserService()
+			)
+		)
 	}
 
 	var body: some View {
@@ -55,7 +63,10 @@ struct MainView: View {
 					case .create:
 						AppBackground()
 					case .chat:
-						ChatTabView(storyViewModel: storyViewModel)
+						ChatTabView(
+							storyViewModel: storyViewModel,
+							chatViewModel: chatViewModel
+						)
 					case .profile:
 						ProfileTabView(profileViewModel: profileViewModel)
 				}

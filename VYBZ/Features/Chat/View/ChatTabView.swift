@@ -14,10 +14,12 @@ struct ChatTabView: View {
 	@State private var searchText = ""
 	@State private var showNewMessage = false
 	@State private var storyViewModel: StoryViewModel
+	@State private var chatViewModel: ChatViewModel
 	@EnvironmentObject var router: Router
 
-	init(storyViewModel: StoryViewModel) {
+	init(storyViewModel: StoryViewModel, chatViewModel: ChatViewModel) {
 		_storyViewModel = State(initialValue: storyViewModel)
+		_chatViewModel = State(initialValue: chatViewModel)
 	}
 
 	var body: some View {
@@ -43,6 +45,7 @@ struct ChatTabView: View {
 		.preferredColorScheme(.dark)
 		.task {
 			await storyViewModel.loadStories()
+			await chatViewModel.loadConversation(userId: "user_001")
 		}
 	}
 }
@@ -216,12 +219,12 @@ private extension ChatTabView {
 		) {
 			LazyVStack(spacing: 10) {
 
-//				ForEach(filteredConversations) { conversation in
-//					ConversationRow(conversation: conversation)
-//						.onTapGesture {
-//							router.push(.chatDetail)
-//						}
-//				}
+				ForEach(chatViewModel.conversations) { conversation in
+					ConversationRow(conversation: conversation)
+						.onTapGesture {
+							router.push(.chatDetail)
+						}
+				}
 				Color.clear
 					.frame(height: 22)
 			}
@@ -233,8 +236,13 @@ private extension ChatTabView {
 // MARK: - Preview
 
 #Preview {
-	ChatTabView(storyViewModel: StoryViewModel(
-		storyService: MockStoryService(),
-		userService: MockUserService())
+	ChatTabView(
+		storyViewModel: StoryViewModel(
+			storyService: MockStoryService(),
+			userService: MockUserService()),
+		chatViewModel: ChatViewModel(
+			conversationService: MockConversationService(),
+			userService: MockUserService()
+		)
 	)
 }
