@@ -29,16 +29,31 @@ final class MockPostInteractionService: PostInteractionService {
 		)
 
 		MockData.postLikes.append(like)
+		updatePost(postID) { $0.updating(likesCount: $0.likesCount + 1) }
 	}
 
 	// Unlike post
 	func unlikePost(postID: String, userID: String) async throws {
 		try await Task.sleep(for: .milliseconds(300))
 
+		let countBefore = MockData.postLikes.count
 		MockData.postLikes.removeAll {
 			$0.postID == postID && $0.userID == userID
 		}
-		return
+		if MockData.postLikes.count < countBefore {
+			updatePost(postID) { $0.updating(likesCount: $0.likesCount - 1) }
+		}
+	}
+
+	// IDs of the posts this user has liked
+	func fetchLikedPostIDs(userID: String) async throws -> Set<String> {
+		try await Task.sleep(for: .milliseconds(300))
+
+		return Set(
+			MockData.postLikes
+				.filter { $0.userID == userID }
+				.map(\.postID)
+		)
 	}
 
 	// Fetch comments for the specific post
@@ -54,5 +69,14 @@ final class MockPostInteractionService: PostInteractionService {
 	func addComment(postID: String, comment: Comment) async throws {
 		try await Task.sleep(for: .milliseconds(300))
 		MockData.comments.append(comment)
+		updatePost(postID) { $0.updating(commentsCount: $0.commentsCount + 1) }
+	}
+
+	// Keep the stored post counts in sync with likes and comments
+	private func updatePost(_ postID: String, _ transform: (Post) -> Post) {
+		guard let index = MockData.posts.firstIndex(where: { $0.id == postID }) else {
+			return
+		}
+		MockData.posts[index] = transform(MockData.posts[index])
 	}
 }

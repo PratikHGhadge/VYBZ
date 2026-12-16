@@ -17,10 +17,8 @@ struct PostGridCell: View {
 		ZStack(alignment: .bottomTrailing) {
 			let name = post.mediaURL ?? ""
 			Group {
-				if UIImage(named: name) != nil {
-					Image(name)
-						.resizable()
-						.scaledToFill()
+				if UIImage(named: name) != nil || name.contains("://") {
+					PostMediaView(source: name)
 				} else {
 					// Placeholder gradient when asset is missing
 					RoundedRectangle(cornerRadius: 12, style: .continuous)

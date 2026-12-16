@@ -15,6 +15,9 @@ protocol PostInteractionService {
 	// Unlike
 	func unlikePost(postID: String, userID: String) async throws
 
+	// IDs of the posts this user has liked
+	func fetchLikedPostIDs(userID: String) async throws -> Set<String>
+
 	// Fetch comments
 	func fetchComments(postID: String) async throws -> [Comment]
 

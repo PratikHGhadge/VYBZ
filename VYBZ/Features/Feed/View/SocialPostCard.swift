@@ -11,16 +11,11 @@ struct SocialPostCard: View {
 
 	let post: Post
 	let user: User
+	let isLiked: Bool
+	let onLikeTapped: () -> Void
+	let makeCommentsViewModel: () -> CommentsViewModel
 
-//	@State private var liked: Bool
-	@State private var likes: Int
 	@State private var showComments = false
-
-	init(post: Post, user: User) {
-		self.post = post
-		self.user = user
-		_likes = State(initialValue: post.likesCount)
-	}
 
 	var body: some View {
 		ZStack {
@@ -66,9 +61,7 @@ private extension SocialPostCard {
 
 	var postImage: some View {
 		ZStack {
-			Image(post.mediaURL ?? "")
-				.resizable()
-				.scaledToFill()
+			PostMediaView(source: post.mediaURL)
 				.frame(
 					maxWidth: .infinity
 				)
@@ -97,24 +90,27 @@ private extension SocialPostCard {
 	var engagementBar: some View {
 		HStack(spacing: 18) {
 			Button {
-				toggleLike()
+				Haptics.light()
+				onLikeTapped()
 			} label: {
 				HStack(spacing: 5) {
 					Image(
 						systemName:
-							true
+							isLiked
 						? "heart.fill"
 						: "heart"
 					)
 					.foregroundStyle(
-						true
+						isLiked
 						? Color.pink
 						: Color.white
 					)
+					.contentTransition(.symbolEffect(.replace))
 
 					Text(
-						likes.formatted()
+						post.likesCount.formatted()
 					)
+					.contentTransition(.numericText())
 					.foregroundStyle(
 						Color.white.opacity(0.88)
 					)
@@ -163,18 +159,10 @@ private extension SocialPostCard {
 		.sheet(
 			isPresented: $showComments
 		) {
-			CommentsView(post: post, user: user)
+			CommentsView(viewModel: makeCommentsViewModel())
 				.presentationDetents(
 					[.medium, .large]
 				)
-		}
-	}
-
-	func toggleLike() {
-		if true {
-			likes += 1
-		} else {
-			likes = max(0, likes - 1)
 		}
 	}
 }
@@ -186,9 +174,7 @@ private extension SocialPostCard {
 	var postHeader: some View {
 		HStack(spacing: 11) {
 
-			Image(user.avatarURL?.absoluteString ?? "")
-				.resizable()
-				.scaledToFill()
+			PostMediaView(source: user.avatarURL?.absoluteString)
 				.frame(
 					width: 42,
 					height: 42
@@ -229,9 +215,11 @@ private extension SocialPostCard {
 				HStack(spacing: 6) {
 					Text(post.createdAt.timeAgo)
 
-					Text("•")
+					if let location = post.location, !location.isEmpty {
+						Text("•")
 
-					Text(post.location ?? "")
+						Text(location)
+					}
 				}
 				.font(
 					.system(
@@ -287,5 +275,18 @@ private extension SocialPostCard {
 }
 
 #Preview {
-	SocialPostCard(post: MockData.posts.first!, user: MockData.users.first!)
+	SocialPostCard(
+		post: MockData.posts.first!,
+		user: MockData.users.first!,
+		isLiked: true,
+		onLikeTapped: {},
+		makeCommentsViewModel: {
+			CommentsViewModel(
+				postID: MockData.posts.first!.id,
+				currentUserID: "user_001",
+				interactionService: MockPostInteractionService(),
+				userService: MockUserService()
+			)
+		}
+	)
 }

@@ -101,7 +101,17 @@ private extension HomeTabView {
 			) {
 				ForEach(feedViewModel.posts) { post in
 					if let user = feedViewModel.user(for: post) {
-						SocialPostCard(post: post, user: user)
+						SocialPostCard(
+							post: post,
+							user: user,
+							isLiked: feedViewModel.isLiked(post),
+							onLikeTapped: {
+								Task { await feedViewModel.toggleLike(for: post) }
+							},
+							makeCommentsViewModel: {
+								feedViewModel.makeCommentsViewModel(for: post)
+							}
+						)
 					}
 				}
 				Color.clear
@@ -122,7 +132,9 @@ private extension HomeTabView {
 	HomeTabView(
 		feedViewModel: FeedViewModel(
 			postService: MockPostService(),
-			userService: MockUserService()
+			userService: MockUserService(),
+			interactionService: MockPostInteractionService(),
+			currentUserID: "user_001"
 		)
 	)
 }

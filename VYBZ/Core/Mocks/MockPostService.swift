@@ -34,7 +34,8 @@ final class  MockPostService: PostService {
 	func createPost(_ post: Post) async throws {
 		try await Task.sleep(for: .milliseconds(300))
 
-		MockData.posts.append(post)
+		// Newest first, so the post shows at the top of the feed
+		MockData.posts.insert(post, at: 0)
 	}
 
 	// Delete post

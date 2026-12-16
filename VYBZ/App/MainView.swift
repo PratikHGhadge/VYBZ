@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-import SwiftUI
-
 struct MainView: View {
 
 	@ObservedObject var authViewModel: AuthViewModel
@@ -17,14 +15,32 @@ struct MainView: View {
 	@State private var feedViewModel: FeedViewModel
 	@State private var profileViewModel: ProfileViewModel
 	@State private var storyViewModel: StoryViewModel
+	@State private var createPostViewModel: CreatePostViewModel
+	@State private var toastMessage: String?
+
+	// Mock user ID until the user profile is backed by Firestore (matches ProfileTabView)
+	private static let currentUserID = "user_001"
 
 	init(authViewModel: AuthViewModel) {
 		self.authViewModel = authViewModel
 
+		let postService = MockPostService()
+		let userService = MockUserService()
+
 		_feedViewModel = State(
 			initialValue: FeedViewModel(
-				postService: MockPostService(),
-				userService: MockUserService()
+				postService: postService,
+				userService: userService,
+				interactionService: MockPostInteractionService(),
+				currentUserID: Self.currentUserID
+			)
+		)
+
+		_createPostViewModel = State(
+			initialValue: CreatePostViewModel(
+				postService: postService,
+				mediaUploadService: FirebaseMediaUploadService(),
+				currentUserID: Self.currentUserID
 			)
 		)
 
@@ -53,7 +69,9 @@ struct MainView: View {
 					case .communities:
 						CommunitiesTabView()
 					case .create:
-						AppBackground()
+						CreateTabView(viewModel: createPostViewModel) {
+							postCreated()
+						}
 					case .chat:
 						ChatTabView(storyViewModel: storyViewModel)
 					case .profile:
@@ -63,6 +81,26 @@ struct MainView: View {
 			.frame(maxWidth: .infinity, maxHeight: .infinity)
 			CustomTabBar(selectedTab: $selectedTab)
 
+			if let toastMessage {
+				ToastView(message: toastMessage)
+					.frame(maxHeight: .infinity, alignment: .top)
+					.padding(.top, 8)
+					.transition(.move(edge: .top).combined(with: .opacity))
+			}
+		}
+	}
+
+	private func postCreated() {
+		withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+			selectedTab = .home
+			toastMessage = "Post shared successfully on VYBZ!"
+		}
+
+		Task {
+			try? await Task.sleep(for: .seconds(2))
+			withAnimation {
+				toastMessage = nil
+			}
 		}
 	}
 }
