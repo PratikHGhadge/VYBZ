@@ -6,8 +6,6 @@
 //
 
 import Foundation
-
-import Foundation
 import Observation
 import PhotosUI
 import SwiftUI
@@ -22,7 +20,7 @@ final class CreatePostViewModel {
 	private let mediaUploadService: MediaUploadService
 	private let currentUserID: String
 
-	// MARK: State the screen reads
+	// MARK: - State the screen reads
 	var selectedItem: PhotosPickerItem?
 	var previewImage: UIImage?
 	var caption: String = ""
@@ -48,7 +46,7 @@ final class CreatePostViewModel {
 		imageData != nil && !isSubmitting && !isLoadingImage
 	}
 
-	// MARK: Load the picked photo
+	// MARK: - Load the picked photo
 	func loadSelectedImage() async {
 		guard let selectedItem else {
 			return
