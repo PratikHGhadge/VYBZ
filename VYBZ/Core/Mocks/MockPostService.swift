@@ -34,7 +34,7 @@ final class  MockPostService: PostService {
 	func createPost(_ post: Post) async throws {
 		try await Task.sleep(for: .milliseconds(300))
 
-		MockData.posts.append(post)
+		MockData.posts.insert(post, at: 0)
 	}
 
 	// Delete post
